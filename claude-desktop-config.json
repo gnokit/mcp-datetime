@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "datetime": {
+      "command": "bun",
+      "args": ["/absolute/path/to/mcp-datetime/src/index.ts"]
+    }
+  }
+}

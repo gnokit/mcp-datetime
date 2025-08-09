@@ -1,111 +1,68 @@
----
-description: Use Bun instead of Node.js, npm, pnpm, or vite.
-globs: "*.ts, *.tsx, *.html, *.css, *.js, *.jsx, package.json"
-alwaysApply: false
----
+# CLAUDE.md
 
-Default to using Bun instead of Node.js.
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-- Use `bun <file>` instead of `node <file>` or `ts-node <file>`
-- Use `bun test` instead of `jest` or `vitest`
-- Use `bun build <file.html|file.ts|file.css>` instead of `webpack` or `esbuild`
-- Use `bun install` instead of `npm install` or `yarn install` or `pnpm install`
-- Use `bun run <script>` instead of `npm run <script>` or `yarn run <script>` or `pnpm run <script>`
-- Bun automatically loads .env, so don't use dotenv.
+## Project Overview
 
-## APIs
+**mcp-datetime** is a TypeScript project built with Bun runtime. This is a minimal starter project created with `bun init` that serves as a foundation for MCP (Model Context Protocol) datetime functionality.
 
-- `Bun.serve()` supports WebSockets, HTTPS, and routes. Don't use `express`.
-- `bun:sqlite` for SQLite. Don't use `better-sqlite3`.
-- `Bun.redis` for Redis. Don't use `ioredis`.
-- `Bun.sql` for Postgres. Don't use `pg` or `postgres.js`.
-- `WebSocket` is built-in. Don't use `ws`.
-- Prefer `Bun.file` over `node:fs`'s readFile/writeFile
-- Bun.$`ls` instead of execa.
+## Development Commands
 
-## Testing
+### Core Commands
+- `bun install` - Install dependencies
+- `bun run index.ts` - Run the main application
+- `bun test` - Run test suite (when tests are added)
+- `bun build <file>` - Build/bundle files
 
-Use `bun test` to run tests.
+### Development Workflow
+- `bun --hot index.ts` - Run with hot reload during development
+- `bun run <script>` - Execute package.json scripts
 
-```ts#index.test.ts
-import { test, expect } from "bun:test";
+## Architecture
 
-test("hello world", () => {
-  expect(1).toBe(1);
-});
+### Technology Stack
+- **Runtime**: Bun (all-in-one JavaScript runtime)
+- **Language**: TypeScript with ESNext features
+- **Module System**: ESM with TypeScript extensions
+- **Bundler**: Built-in Bun bundler
+
+### File Structure
+```
+├── index.ts          # Main entry point
+├── package.json      # Bun package configuration
+├── tsconfig.json     # TypeScript configuration (Bun-optimized)
+├── bun.lock          # Bun lockfile
+└── README.md         # Project documentation
 ```
 
-## Frontend
+### Key Configuration Details
 
-Use HTML imports with `Bun.serve()`. Don't use `vite`. HTML imports fully support React, CSS, Tailwind.
+#### TypeScript Configuration (tsconfig.json)
+- **Target**: ESNext with latest JavaScript features
+- **Module**: Preserve (for Bun's bundler)
+- **JSX**: React JSX transform enabled
+- **Strict Mode**: Enabled with comprehensive type checking
+- **Bundler Mode**: Uses Bun's bundler for module resolution
 
-Server:
+#### Package Configuration (package.json)
+- **Type**: ES Module (`"type": "module"`)
+- **Entry**: `index.ts` (TypeScript entry point)
+- **Dependencies**: Bun runtime (peer dependency), TypeScript
+- **Dev Dependencies**: `@types/bun` for type definitions
 
-```ts#index.ts
-import index from "./index.html"
+## Development Notes
 
-Bun.serve({
-  routes: {
-    "/": index,
-    "/api/users/:id": {
-      GET: (req) => {
-        return new Response(JSON.stringify({ id: req.params.id }));
-      },
-    },
-  },
-  // optional websocket support
-  websocket: {
-    open: (ws) => {
-      ws.send("Hello, world!");
-    },
-    message: (ws, message) => {
-      ws.send(message);
-    },
-    close: (ws) => {
-      // handle close
-    }
-  },
-  development: {
-    hmr: true,
-    console: true,
-  }
-})
-```
+- Bun automatically loads `.env` files - no need for dotenv
+- TypeScript files can be run directly with `bun run file.ts`
+- Hot reload is available with `bun --hot`
+- Built-in WebSocket, HTTP server, and bundling capabilities
+- CSS and HTML imports are supported natively
 
-HTML files can import .tsx, .jsx or .js files directly and Bun's bundler will transpile & bundle automatically. `<link>` tags can point to stylesheets and Bun's CSS bundler will bundle.
+## Extension Points
 
-```html#index.html
-<html>
-  <body>
-    <h1>Hello, world!</h1>
-    <script type="module" src="./frontend.tsx"></script>
-  </body>
-</html>
-```
-
-With the following `frontend.tsx`:
-
-```tsx#frontend.tsx
-import React from "react";
-
-// import .css files directly and it works
-import './index.css';
-
-import { createRoot } from "react-dom/client";
-
-const root = createRoot(document.body);
-
-export default function Frontend() {
-  return <h1>Hello, world!</h1>;
-}
-
-root.render(<Frontend />);
-```
-
-Then, run index.ts
-
-```sh
-bun --hot ./index.ts
-```
-
-For more information, read the Bun API docs in `node_modules/bun-types/docs/**.md`.
+This is a minimal starter project ready for:
+- Adding MCP server functionality for datetime operations
+- Implementing datetime-related APIs
+- Adding test files in standard Bun test format
+- Building frontend components with React/TypeScript
+- Adding additional TypeScript modules and utilities
