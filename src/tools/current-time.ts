@@ -1,63 +1,39 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { z } from 'zod';
-import { formatDateTime, getSystemInfo, getCommonTimezones, getFormatTemplates } from '../utils/datetime-utils.js';
-import { CurrentTimeResult } from '../types/datetime.types.js';
+import { format } from 'date-fns';
+import { toZonedTime } from 'date-fns-tz';
 
 export function registerCurrentTimeTool(server: McpServer): void {
   server.tool(
     'current-time',
     {
-      description: 'Get the current date and time in various formats and timezones',
+      description: 'Get current local datetime with weekday, date, time, and timezone information',
       inputSchema: {
         type: 'object',
         properties: {
-          timezone: { type: 'string', description: 'Timezone (e.g., "UTC", "America/New_York")' },
-          format: { type: 'string', description: 'Custom format string' },
-          includeFormats: { type: 'boolean', description: 'Include common format examples', default: true }
+          timezone: { type: 'string', description: 'Timezone (e.g., "UTC", "America/New_York") - defaults to system timezone' }
         }
       }
     },
-    async ({ timezone, format, includeFormats }) => {
+    async ({ timezone }) => {
       try {
         const now = new Date();
-        const systemInfo = getSystemInfo();
-        const targetTimezone = timezone || systemInfo.timezone;
+        const systemTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        const targetTimezone = timezone || systemTimezone;
         
-        const result: CurrentTimeResult = {
-          iso: formatDateTime(now, "yyyy-MM-dd'T'HH:mm:ss.SSSxxx", targetTimezone),
-          locale: formatDateTime(now, 'PPpp', targetTimezone),
-          timestamp: now.getTime(),
-          timezone: targetTimezone,
-          utc: formatDateTime(now, "yyyy-MM-dd'T'HH:mm:ss.SSSxxx", 'UTC')
-        };
-
-        let content = `## Current Time (${targetTimezone})
-- **ISO**: ${result.iso}
-- **Locale**: ${result.locale}
-- **Timestamp**: ${result.timestamp}
-- **UTC**: ${result.utc}
-- **System Timezone**: ${systemInfo.timezone}
-`;
-
-        if (includeFormats) {
-          const templates = getFormatTemplates();
-          content += `
-## Common Formats
-${templates.map(t => `- **${t.name}**: ${formatDateTime(now, t.format, targetTimezone)}`).join('\n')}
-`;
-        }
-
-        if (format) {
-          const custom = formatDateTime(now, format, targetTimezone);
-          content += `\n## Custom Format
-- **${format}**: ${custom}`;
-        }
+        // Get zoned time
+        const zonedTime = toZonedTime(now, targetTimezone);
+        
+        // Get timezone offset
+        const offset = format(zonedTime, 'xxx');
+        
+        // Create single-line datetime output with timezone abbreviation
+        const formattedDateTime = format(zonedTime, 'EEEE, MMMM d, yyyy \'at\' h:mm:ss a zzz');
 
         return {
           content: [
             {
               type: 'text',
-              text: content
+              text: formattedDateTime
             }
           ]
         };

@@ -4,65 +4,72 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-**mcp-datetime** is a TypeScript project built with Bun runtime. This is a minimal starter project created with `bun init` that serves as a foundation for MCP (Model Context Protocol) datetime functionality.
+**mcp-datetime** is a minimal TypeScript MCP (Model Context Protocol) server built with Bun that provides current local datetime information. This serves as a blueprint for simple, single-purpose MCP servers.
 
 ## Development Commands
 
 ### Core Commands
 - `bun install` - Install dependencies
-- `bun run index.ts` - Run the main application
-- `bun test` - Run test suite (when tests are added)
-- `bun build <file>` - Build/bundle files
+- `bun run src/index.ts` - Run the MCP server
+- `bun test` - Run test suite (uses Bun's built-in test runner)
+- `bun build src/index.ts --outdir=dist` - Build for production
 
 ### Development Workflow
-- `bun --hot index.ts` - Run with hot reload during development
-- `bun run <script>` - Execute package.json scripts
+- `bun --hot src/index.ts` - Run with hot reload during development
 
 ## Architecture
 
 ### Technology Stack
 - **Runtime**: Bun (all-in-one JavaScript runtime)
 - **Language**: TypeScript with ESNext features
-- **Module System**: ESM with TypeScript extensions
-- **Bundler**: Built-in Bun bundler
+- **Protocol**: Model Context Protocol (MCP)
+- **Dependencies**: `@modelcontextprotocol/sdk`, `date-fns`, `date-fns-tz`
 
 ### File Structure
 ```
-├── index.ts          # Main entry point
-├── package.json      # Bun package configuration
-├── tsconfig.json     # TypeScript configuration (Bun-optimized)
-├── bun.lock          # Bun lockfile
-└── README.md         # Project documentation
+src/
+├── index.ts                 # Main entry point (server startup)
+├── server/
+│   └── datetime-server.ts   # MCP server configuration
+├── tools/
+│   ├── current-time.ts      # Single MCP tool - current datetime
+│   └── current-time.test.ts # Unit tests for current-time tool
+├── types/
+│   └── datetime.types.ts    # Minimal type definitions
+└── utils/
+    └── datetime-utils.ts    # Empty file for future extension
 ```
 
-### Key Configuration Details
+### Key Components
+- **MCP Server**: Uses `@modelcontextprotocol/sdk` for MCP protocol implementation
+- **Single Tool**: `current-time` tool returns comprehensive datetime info (weekday, date, time, timezone)
+- **Testing**: Bun's native test runner with mock capabilities
+- **Timezone Support**: Uses `date-fns-tz` for timezone handling
 
-#### TypeScript Configuration (tsconfig.json)
-- **Target**: ESNext with latest JavaScript features
-- **Module**: Preserve (for Bun's bundler)
-- **JSX**: React JSX transform enabled
-- **Strict Mode**: Enabled with comprehensive type checking
-- **Bundler Mode**: Uses Bun's bundler for module resolution
+### Configuration Details
+- **TypeScript**: ESNext target, ESM modules, strict mode enabled
+- **Entry Point**: `src/index.ts` (TypeScript file run directly with Bun)
+- **Module System**: ES modules (`"type": "module"` in package.json)
 
-#### Package Configuration (package.json)
-- **Type**: ES Module (`"type": "module"`)
-- **Entry**: `index.ts` (TypeScript entry point)
-- **Dependencies**: Bun runtime (peer dependency), TypeScript
-- **Dev Dependencies**: `@types/bun` for type definitions
+## Extension Patterns
 
-## Development Notes
+This blueprint is designed for easy extension:
 
-- Bun automatically loads `.env` files - no need for dotenv
-- TypeScript files can be run directly with `bun run file.ts`
-- Hot reload is available with `bun --hot`
-- Built-in WebSocket, HTTP server, and bundling capabilities
-- CSS and HTML imports are supported natively
+1. **Add new tools**: Create `src/tools/new-tool.ts` and register in `datetime-server.ts`
+2. **Add resources**: Create `src/resources/` directory and register in `datetime-server.ts`
+3. **Input validation**: Use Zod schemas for tool input validation
+4. **Testing**: Create `.test.ts` files alongside source files
 
-## Extension Points
+## MCP Configuration
 
-This is a minimal starter project ready for:
-- Adding MCP server functionality for datetime operations
-- Implementing datetime-related APIs
-- Adding test files in standard Bun test format
-- Building frontend components with React/TypeScript
-- Adding additional TypeScript modules and utilities
+### Claude Desktop Setup
+```json
+{
+  "mcpServers": {
+    "datetime": {
+      "command": "bun",
+      "args": ["/absolute/path/to/mcp-datetime/src/index.ts"]
+    }
+  }
+}
+```

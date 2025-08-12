@@ -1,11 +1,6 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
-import { z } from 'zod';
 import { registerCurrentTimeTool } from '../tools/current-time.js';
-import { registerTimezoneConverterTool } from '../tools/timezone-converter.js';
-import { registerTimeCalculatorTool } from '../tools/time-calculator.js';
-import { registerSystemInfoResource } from '../resources/system-info.js';
-import { registerFormatTemplatesResource } from '../resources/format-templates.js';
 
 export class DatetimeServer {
   private server: McpServer;
@@ -23,13 +18,10 @@ export class DatetimeServer {
 
   private registerTools(): void {
     registerCurrentTimeTool(this.server);
-    registerTimezoneConverterTool(this.server);
-    registerTimeCalculatorTool(this.server);
   }
 
   private registerResources(): void {
-    registerSystemInfoResource(this.server);
-    registerFormatTemplatesResource(this.server);
+    // No resources needed for this simplified blueprint
   }
 
   public async start(): Promise<void> {
